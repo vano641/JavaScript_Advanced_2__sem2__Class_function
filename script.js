@@ -1,48 +1,57 @@
-class BankAccount {
+class User {
 
-    #balance = 0;
+    userName = '';
+    userSecondName = '';
 
-    constructor(amount) {
-        if (amount < 0) {
-            throw new Error("Отрицательный баланс для иннициализации счета");
-        }
-        this.#balance = amount;
-    }
-
-    get getBalance () {
-        return this.#balance;
-    }
-
-    set setBalance (amount) {
-        this.#balance = amount;
-    }
-
-    deposit(cash) {
-        if (cash <= 0) {
-            throw new Error("Сумма для депозита должна быть больше 0");
-        }
-        return this.#balance += cash;
-    }
-
-    withdraw(cash) {
-        if (cash <= 0) {
-            throw new Error("Сумма для снятия должна быть больше 0");
-        }
-        if (this.#balance - cash < 0) {
-            throw new Error("Сумма для снятия должна быть больше баланса счета");
-        }
-        return this.#balance -= cash;
+    constructor(name, secondname) {
+        this.userName = name;
+        this.userSecondName = secondname;
     }
 }
 
-let account = new BankAccount(500);
-console.log(account.getBalance); // 500
+class PremiumUser extends User {
+    premiumAccountDate = null;
 
-account.deposit(200);
-console.log(account.getBalance); // 700
+    constructor(name, secondname) {
+        super(name, secondname);
+    }
 
-account.withdraw(100);
-console.log(account.getBalance); // 600
+    setpremiumAccount(){
+        this.premiumAccountDate = new Date().setFullYear(new Date().getFullYear() + 1); // уст. срок действия на год вперед
+    }
+}
 
-account.setBalance = 1000;
-console.log(account.getBalance); // 1000
+class RegularUser extends User {
+
+    constructor(name, secondname) {
+        super(name, secondname);
+    }
+}
+
+function getAccountInfo(user) {
+    if (user instanceof PremiumUser) {
+        // плюсует год к сегодняшнему дню
+        return `${new Date(user.premiumAccountDate).toLocaleDateString()}, ${user.userName}, ${user.userSecondName}` ?? 'Инфа. отсутствует'
+    } else if (user instanceof RegularUser) {
+        return `Без премиум ${user.userName}, ${user.userSecondName}`;
+    } else {
+        return 'Тип пользователя не определен';
+    }
+}
+
+
+const user = new User('Ivan', 'Mysovsky');
+console.log(user);
+
+const userPremium = new PremiumUser('Artem', 'Mysov');
+console.log(userPremium);
+
+const userRegular = new RegularUser('Kristina', 'Kysakina');
+console.log(userRegular);
+
+userPremium.setpremiumAccount();
+console.log(getAccountInfo(user));
+console.log(getAccountInfo(userPremium));
+console.log(getAccountInfo(userRegular));
+
+
